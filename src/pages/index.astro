@@ -5,11 +5,19 @@ import Hero from "@components/sections/Hero.astro";
 import Servicios from "@components/sections/Servicios.astro";
 import Soluciones from "@components/sections/Soluciones.astro";
 import Contacto from "@components/sections/Contacto.astro";
-
-const title = "Inicio";
+import StructuredData from "@components/StructuredData.astro";
+import { siteInfo } from "@globals/site-info";
 ---
 
-<MainLayouts title={title}>
+<MainLayouts
+    title={siteInfo.title}
+    description={siteInfo.description}
+    image={siteInfo.socialImage}
+>
+    <Fragment slot="head">
+        <StructuredData />
+    </Fragment>
+
     <Hero />
     <Servicios />
     <Soluciones />
