@@ -51,25 +51,32 @@ jobs:
 
       # Generar la compilación estática del sitio.
       - name: Build Astro application
-        run: npm run build
+        run:
+          npm run build
 
-      # Verificar que las páginas principales fueron generadas.
+          # Verificar las páginas públicas y evitar rutas accidentales.
       - name: Verify generated pages
         run: |
           test -s dist/index.html
-          test -s dist/contacto/index.html
-          test -s dist/servicios/index.html
-          test -s dist/soluciones/index.html
           test -s dist/404.html
 
-      # Verificar que la página contiene el formulario.
+          test ! -e dist/contacto
+          test ! -e dist/servicios
+          test ! -e dist/soluciones
+          test ! -e dist/hero
+          test ! -e dist/HeroNetwork
+
+      # Verificar la integración del formulario en la landing.
       - name: Verify contact form integration
         run: |
           grep -Fq 'id="contact-form"' \
-            dist/contacto/index.html
+            dist/index.html
 
           grep -Fq "$PUBLIC_CONTACT_API_URL" \
-            dist/contacto/index.html
+            dist/index.html
 
           grep -Fq "$PUBLIC_TURNSTILE_SITE_KEY" \
-            dist/contacto/index.html
+            dist/index.html
+
+          grep -Fq 'id="contacto"' \
+            dist/index.html

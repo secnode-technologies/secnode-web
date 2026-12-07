@@ -6,7 +6,6 @@
     "paths": {
       "@components/*": ["./src/components/*"],
       "@layouts/*": ["./src/layouts/*"],
-      "@pages/*": ["./src/pages/*"],
       "@globals/*": ["./src/globals/*"]
     }
   }
