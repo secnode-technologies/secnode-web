@@ -1,55 +1,43 @@
 @import "tailwindcss";
 
-/* 1. Montserrat (Fuente Variable Única) */
+/* ==========================================================
+   Fuentes tipográficas corporativas
+   Fuentes variables WOFF2 alojadas localmente.
+   ========================================================== */
+
+/* Montserrat: familia tipográfica principal. */
 @font-face {
   font-family: "Montserrat";
-  src: url("/fonts/Montserrat/Montserrat-VariableFont_wght.ttf")
-    format("truetype");
+  src: url("/fonts/Montserrat/Montserrat-Variable.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
 
-@font-face {
-  font-family: "Montserrat";
-  src: url("/fonts/Montserrat/static/Montserrat-Regular.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Montserrat";
-  src: url("/fonts/Montserrat/static/Montserrat-Bold.ttf") format("truetype");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* 2. Roboto Regular */
+/* Roboto: variante de anchura normal. */
 @font-face {
   font-family: "Roboto";
-  src: url("/fonts/Roboto/Roboto-VariableFont_wdth,wght.ttf") format("truetype");
+  src: url("/fonts/Roboto/Roboto-Variable.woff2") format("woff2");
   font-weight: 100 900;
   font-stretch: normal;
   font-style: normal;
   font-display: swap;
 }
 
-/* 3. Roboto SemiCondensed */
+/* Roboto: variante semicondensada. */
 @font-face {
   font-family: "Roboto SemiCondensed";
-  src: url("/fonts/Roboto/Roboto-VariableFont_wdth,wght.ttf") format("truetype");
+  src: url("/fonts/Roboto/Roboto-Variable.woff2") format("woff2");
   font-weight: 100 900;
   font-stretch: 87.5%;
   font-style: normal;
   font-display: swap;
 }
 
-/* 4. Roboto Condensed */
+/* Roboto: variante condensada. */
 @font-face {
   font-family: "Roboto Condensed";
-  src: url("/fonts/Roboto/Roboto-VariableFont_wdth,wght.ttf") format("truetype");
+  src: url("/fonts/Roboto/Roboto-Variable.woff2") format("woff2");
   font-weight: 100 900;
   font-stretch: 75%;
   font-style: normal;
