@@ -9,6 +9,38 @@ Options -Indexes
 ErrorDocument 404 /404.html
 
 # ==========================================================
+# Normalización de URLs y redirecciones permanentes
+# ==========================================================
+
+<IfModule mod_rewrite.c>
+
+    RewriteEngine On
+
+    # Preservar las rutas utilizadas para la validación
+    # de certificados SSL y servicios del hosting.
+    RewriteRule ^\.well-known/ - [L]
+
+    # Redireccionar las antiguas páginas hacia las secciones
+    # correspondientes de la landing corporativa.
+    RewriteRule ^contacto(/index\.html|/)?$ https://secnode.cl/#contacto [R=301,L,NE,QSD,NC]
+
+    RewriteRule ^servicios(/index\.html|/)?$ https://secnode.cl/#servicios [R=301,L,NE,QSD,NC]
+
+    RewriteRule ^soluciones(/index\.html|/)?$ https://secnode.cl/#soluciones [R=301,L,NE,QSD,NC]
+
+    RewriteRule ^(hero|heronetwork)(/index\.html|/)?$ https://secnode.cl/#inicio [R=301,L,NE,QSD,NC]
+
+    # Evitar duplicidad entre index.html y la raíz del sitio.
+    RewriteCond %{THE_REQUEST} \s/+index\.html[?\s] [NC]
+    RewriteRule ^index\.html$ https://secnode.cl/ [R=301,L,NE]
+
+    # Normalizar el dominio corporativo eliminando www.
+    RewriteCond %{HTTP_HOST} ^www\.secnode\.cl$ [NC]
+    RewriteRule ^ https://secnode.cl%{REQUEST_URI} [R=301,L,NE]
+
+</IfModule>
+
+# ==========================================================
 # Cabeceras de seguridad HTTP
 # ==========================================================
 
