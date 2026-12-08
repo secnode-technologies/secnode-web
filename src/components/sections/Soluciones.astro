@@ -241,5 +241,14 @@ const gridConfig = esPar
     };
 
     document.addEventListener('DOMContentLoaded', setupSolucionesModal);
-    document.addEventListener('astro:page-load', setupSolucionesModal);
+    // Inicializar las interacciones del modal de soluciones.
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            setupSolucionesModal,
+            { once: true },
+        );
+    } else {
+        setupSolucionesModal();
+    }
 </script>

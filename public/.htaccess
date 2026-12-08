@@ -1,0 +1,35 @@
+# ==========================================================
+# SECNODE - Configuración del sitio web corporativo
+# ==========================================================
+
+# Impedir el listado de directorios.
+Options -Indexes
+
+# Página personalizada de error 404.
+ErrorDocument 404 /404.html
+
+# ==========================================================
+# Cabeceras de seguridad HTTP
+# ==========================================================
+
+<IfModule mod_headers.c>
+
+    # Evitar la interpretación incorrecta del tipo de contenido.
+    Header always set X-Content-Type-Options "nosniff"
+
+    # Impedir que el sitio sea incrustado en otros sitios web.
+    Header always set X-Frame-Options "DENY"
+
+    # Limitar la información de navegación enviada a otros dominios.
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Deshabilitar funcionalidades que la landing no necesita.
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+    # Restringir políticas de acceso cruzado de tecnologías heredadas.
+    Header always set X-Permitted-Cross-Domain-Policies "none"
+
+    # Política de seguridad de contenidos para producción.
+    # Inicialmente se utiliza en modo de observación.
+    Header always set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self'; font-src 'self'; connect-src 'self' https://app.secnode.cl; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'none'; media-src 'none'"
+</IfModule>

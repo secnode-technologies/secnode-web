@@ -466,11 +466,12 @@ function setupContactForm(): void {
     });
 }
 
-// Inicializar después de cada navegación de Astro.
-document.addEventListener("astro:page-load", setupContactForm);
-
-// Eliminar el widget antes de reemplazar el documento.
-document.addEventListener("astro:before-swap", destroyContactForm);
-
 // Compatibilidad con la carga directa de páginas sin ClientRouter.
-setupContactForm();
+// Inicializar el formulario sin depender de ClientRouter.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", setupContactForm, {
+    once: true,
+  });
+} else {
+  setupContactForm();
+}

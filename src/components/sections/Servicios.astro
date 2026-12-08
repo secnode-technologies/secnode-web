@@ -187,5 +187,12 @@ import { SERVICIOS_DATA } from "@globals/servicios";
     };
 
     document.addEventListener('DOMContentLoaded', setupModal);
-    document.addEventListener('astro:page-load', setupModal);
+    // Inicializar las interacciones del modal de servicios.
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", setupModal, {
+            once: true,
+        });
+    } else {
+        setupModal();
+    }
 </script>
