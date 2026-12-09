@@ -1,11 +1,7 @@
 @import "tailwindcss";
 
-/* ==========================================================
-   Fuentes tipográficas corporativas
-   Fuentes variables WOFF2 alojadas localmente.
-   ========================================================== */
-
-/* Montserrat: familia tipográfica principal. */
+/* Montserrat: fuente completa de respaldo.
+   Conserva la cobertura original de caracteres. */
 @font-face {
   font-family: "Montserrat";
   src: url("/fonts/Montserrat/Montserrat-Variable.woff2") format("woff2");
@@ -14,34 +10,18 @@
   font-display: swap;
 }
 
-/* Roboto: variante de anchura normal. */
+/* Montserrat: subconjunto optimizado para idiomas latinos.
+   Tiene prioridad sobre la fuente completa dentro
+   de los rangos Unicode especificados. */
 @font-face {
-  font-family: "Roboto";
-  src: url("/fonts/Roboto/Roboto-Variable.woff2") format("woff2");
+  font-family: "Montserrat";
+  src: url("/fonts/Montserrat/Montserrat-Latin.woff2") format("woff2");
   font-weight: 100 900;
-  font-stretch: normal;
   font-style: normal;
   font-display: swap;
-}
-
-/* Roboto: variante semicondensada. */
-@font-face {
-  font-family: "Roboto SemiCondensed";
-  src: url("/fonts/Roboto/Roboto-Variable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-stretch: 87.5%;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* Roboto: variante condensada. */
-@font-face {
-  font-family: "Roboto Condensed";
-  src: url("/fonts/Roboto/Roboto-Variable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-stretch: 75%;
-  font-style: normal;
-  font-display: swap;
+  unicode-range:
+    U+0000-024F, U+0300-036F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF,
+    U+2100-214F, U+2190-21FF, U+2200-22FF, U+25A0-25FF, U+FFFD;
 }
 
 @theme {
