@@ -1,6 +1,26 @@
 ---
-import HeroNetworkIllustration from "../../assets/illustrations/hero-network.svg";
+import heroNetworkSource from "../../assets/illustrations/hero-network.svg?raw";
+import heroCoreSymbolUrl from "../../assets/illustrations/hero-core-symbol.svg?url";
+
 import "../../styles/components/hero-network.css";
+
+// Marcador utilizado en el SVG para identificar el símbolo central.
+const coreSymbolPlaceholder = "__SECNODE_HERO_CORE_SYMBOL__";
+
+// Validar que exista exactamente una referencia al símbolo central.
+// Si se elimina o duplica accidentalmente, la compilación debe fallar.
+if (heroNetworkSource.split(coreSymbolPlaceholder).length !== 2) {
+    throw new Error(
+        "El SVG del Hero debe contener exactamente una referencia al símbolo central."
+    );
+}
+
+// Resolver la URL del recurso durante la generación estática.
+// Vite asignará automáticamente un nombre versionado al archivo SVG.
+const heroNetworkMarkup = heroNetworkSource.replace(
+    coreSymbolPlaceholder,
+    () => heroCoreSymbolUrl
+);
 ---
 
 <div
@@ -9,7 +29,7 @@ import "../../styles/components/hero-network.css";
 >
     <div class="network-grid absolute inset-0"></div>
 
-    <HeroNetworkIllustration />
+    <Fragment set:html={heroNetworkMarkup} />
 
     <div class="network-fade absolute inset-0"></div>
 </div>

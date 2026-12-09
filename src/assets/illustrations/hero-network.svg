@@ -103,7 +103,14 @@
         <path class="core-trace" d="M 0 -185 L 160 -93 V 93 L 0 185 L -160 93 V -93 Z" pathLength="100" stroke="#adfff4" stroke-width="3">
         </path>
         </g>
-        <image class="core-symbol" height="280" href="/images/brand/hero-core-symbol.svg" width="295" x="352.5" y="310"/>
+        <image
+            class="core-symbol"
+            height="280"
+            href="__SECNODE_HERO_CORE_SYMBOL__"
+            width="295"
+            x="352.5"
+            y="310"
+        />
         <g fill="#69f3ff">
         <circle class="network-node" cx="782" cy="450" r="3" data-animation-delay="0s">
         </circle>

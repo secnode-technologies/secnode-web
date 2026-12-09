@@ -4,6 +4,7 @@ import Footer from "@components/Footer.astro";
 
 import "../styles/global.css";
 import { siteInfo } from "../globals/site-info";
+import montserratLatinUrl from "../assets/fonts/Montserrat/Montserrat-Latin.woff2?url";
 
 interface Props {
     title?: string;
@@ -44,7 +45,7 @@ const imageUrl = image
             durante la renderización inicial del sitio. -->
         <link
             rel="preload"
-            href="/fonts/Montserrat/Montserrat-Latin.woff2"
+            href={montserratLatinUrl}
             as="font"
             type="font/woff2"
             crossorigin="anonymous"
