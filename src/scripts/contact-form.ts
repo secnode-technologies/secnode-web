@@ -1,6 +1,6 @@
 import { loadTurnstile, type TurnstileApi } from "./turnstile";
 
-type VerificationState = "loading" | "ready" | "expired" | "error";
+type VerificationState = "idle" | "loading" | "ready" | "expired" | "error";
 
 let mountedForm: HTMLFormElement | null = null;
 let cleanup: (() => void) | undefined;
@@ -360,8 +360,130 @@ function setupContactForm(): void {
 
   form.addEventListener("submit", submitContact);
 
+  const siteKey = form.dataset.turnstileSiteKey?.trim();
+
+  let verificationStarted = false;
+  let verificationObserver: IntersectionObserver | undefined;
+
+  /**
+   * Elimina los mecanismos de activación diferida.
+   * Una vez iniciada la verificación, no es necesario
+   * continuar observando el formulario.
+   */
+  const stopVerificationTriggers = (): void => {
+    verificationObserver?.disconnect();
+    verificationObserver = undefined;
+
+    form.removeEventListener("focusin", startVerification);
+    form.removeEventListener("pointerdown", startVerification);
+  };
+
+  /**
+   * Descarga e inicializa Turnstile únicamente cuando
+   * el visitante se aproxima al formulario o interactúa
+   * directamente con él.
+   *
+   * Evita solicitudes e inicializaciones duplicadas.
+   */
+  const startVerification = (): void => {
+    if (verificationStarted || disposed || !form.isConnected || !siteKey) {
+      return;
+    }
+
+    verificationStarted = true;
+
+    stopVerificationTriggers();
+
+    setVerificationState("loading", "Cargando verificación de seguridad...");
+
+    void loadTurnstile()
+      .then((turnstile) => {
+        // Evita renderizar sobre un formulario eliminado
+        // mientras la API externa estaba cargando.
+        if (disposed || !form.isConnected) {
+          return;
+        }
+
+        api = turnstile;
+
+        widgetId = turnstile.render(container, {
+          sitekey: siteKey,
+          action: "contact",
+          theme: "dark",
+          language: "es",
+
+          // El formato compacto evita desbordamientos
+          // en dispositivos móviles estrechos.
+          size: container.clientWidth >= 300 ? "flexible" : "compact",
+
+          // Gestionamos nuestro propio campo oculto.
+          "response-field": false,
+          "refresh-expired": "auto",
+
+          callback: (token) => {
+            setVerificationState(
+              "ready",
+              "Verificación de seguridad completada.",
+              token,
+            );
+          },
+
+          "expired-callback": () => {
+            setVerificationState(
+              "expired",
+              "Renovando la verificación de seguridad...",
+            );
+          },
+
+          "error-callback": (errorCode) => {
+            if (import.meta.env.DEV) {
+              console.error(
+                "[SECNODE] Error de Cloudflare Turnstile:",
+                errorCode,
+              );
+            }
+
+            setVerificationState(
+              "error",
+              "No se pudo completar la verificación de seguridad.",
+            );
+          },
+
+          "timeout-callback": () => {
+            setVerificationState(
+              "expired",
+              "La verificación agotó su tiempo. Inténtalo nuevamente.",
+            );
+          },
+
+          "unsupported-callback": () => {
+            setVerificationState(
+              "error",
+              "Tu navegador no admite la verificación de seguridad.",
+            );
+          },
+        });
+      })
+      .catch((error: unknown) => {
+        if (import.meta.env.DEV) {
+          console.error("[SECNODE] Error al inicializar Turnstile:", error);
+        }
+
+        setVerificationState(
+          "error",
+          "No fue posible cargar la verificación de seguridad. Recarga la página e inténtalo nuevamente.",
+        );
+      });
+  };
+
+  /**
+   * Libera tanto los mecanismos de activación diferida
+   * como los recursos asociados al widget.
+   */
   cleanup = () => {
     disposed = true;
+
+    stopVerificationTriggers();
 
     tokenInput.value = "";
     submitButton.disabled = true;
@@ -373,8 +495,8 @@ function setupContactForm(): void {
     }
   };
 
-  const siteKey = form.dataset.turnstileSiteKey?.trim();
-
+  // Una configuración incompleta debe mantener
+  // bloqueado el envío desde el primer momento.
   if (!siteKey) {
     setVerificationState(
       "error",
@@ -384,86 +506,42 @@ function setupContactForm(): void {
     return;
   }
 
-  setVerificationState("loading", "Cargando verificación de seguridad...");
+  // Estado inicial: todavía no se realizan solicitudes
+  // hacia los servidores de Cloudflare.
+  setVerificationState(
+    "idle",
+    "La verificación se iniciará automáticamente al acercarte al formulario.",
+  );
 
-  void loadTurnstile()
-    .then((turnstile) => {
-      // Evita renderizar sobre un formulario eliminado
-      // mientras la API externa estaba cargando.
-      if (disposed || !form.isConnected) {
-        return;
+  // Permite iniciar la verificación mediante teclado,
+  // ratón o interacción táctil.
+  form.addEventListener("focusin", startVerification);
+  form.addEventListener("pointerdown", startVerification);
+
+  // Compatibilidad con navegadores que no disponen
+  // de IntersectionObserver.
+  if (!("IntersectionObserver" in window)) {
+    startVerification();
+
+    return;
+  }
+
+  // Comienza la descarga antes de que el formulario
+  // llegue completamente al área visible del visitante.
+  verificationObserver = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        startVerification();
       }
+    },
+    {
+      root: null,
+      rootMargin: "600px 0px",
+      threshold: 0,
+    },
+  );
 
-      api = turnstile;
-
-      widgetId = turnstile.render(container, {
-        sitekey: siteKey,
-        action: "contact",
-        theme: "dark",
-        language: "es",
-
-        // El formato compacto evita desbordamientos
-        // en dispositivos móviles estrechos.
-        size: container.clientWidth >= 300 ? "flexible" : "compact",
-
-        // Gestionamos nuestro propio campo oculto.
-        "response-field": false,
-        "refresh-expired": "auto",
-
-        callback: (token) => {
-          setVerificationState(
-            "ready",
-            "Verificación de seguridad completada.",
-            token,
-          );
-        },
-
-        "expired-callback": () => {
-          setVerificationState(
-            "expired",
-            "Renovando la verificación de seguridad...",
-          );
-        },
-
-        "error-callback": (errorCode) => {
-          if (import.meta.env.DEV) {
-            console.error(
-              "[SECNODE] Error de Cloudflare Turnstile:",
-              errorCode,
-            );
-          }
-
-          setVerificationState(
-            "error",
-            "No se pudo completar la verificación de seguridad.",
-          );
-        },
-
-        "timeout-callback": () => {
-          setVerificationState(
-            "expired",
-            "La verificación agotó su tiempo. Inténtalo nuevamente.",
-          );
-        },
-
-        "unsupported-callback": () => {
-          setVerificationState(
-            "error",
-            "Tu navegador no admite la verificación de seguridad.",
-          );
-        },
-      });
-    })
-    .catch((error: unknown) => {
-      if (import.meta.env.DEV) {
-        console.error("[SECNODE] Error al inicializar Turnstile:", error);
-      }
-
-      setVerificationState(
-        "error",
-        "No fue posible cargar la verificación de seguridad. Recarga la página e inténtalo nuevamente.",
-      );
-    });
+  verificationObserver.observe(form);
 }
 
 // Compatibilidad con la carga directa de páginas sin ClientRouter.
