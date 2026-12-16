@@ -61,9 +61,11 @@ ErrorDocument 404 /404.html
     # Restringir políticas de acceso cruzado de tecnologías heredadas.
     Header always set X-Permitted-Cross-Domain-Policies "none"
 
-    # Política de seguridad de contenidos para producción.
-    # Inicialmente se utiliza en modo de observación.
-    Header always set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self'; font-src 'self'; connect-src 'self' https://app.secnode.cl; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'none'; media-src 'none'"
+    # Política obligatoria de seguridad de contenidos.
+    # Restringe los recursos externos a los servicios autorizados.
+    # Validada mediante pruebas de integración con Cloudflare
+    # Turnstile y la API de contacto de SECNODE.
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self'; font-src 'self'; connect-src 'self' https://app.secnode.cl; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'none'; media-src 'none'"
 </IfModule>
 
 # ==========================================================
