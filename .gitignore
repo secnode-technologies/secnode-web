@@ -25,3 +25,7 @@ pnpm-debug.log*
 .idea/
 
 .vscode/
+
+# Compilación estática exclusiva para pruebas HTTP locales.
+# No debe utilizarse para despliegues en producción.
+/dist-local/
