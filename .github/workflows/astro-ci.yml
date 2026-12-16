@@ -45,16 +45,27 @@ jobs:
           node --version
           npm --version
 
-      # Instalar las dependencias desde package-lock.json.
+      # Instalar las dependencias desde package-lock.json,
+      # incluyendo las herramientas de validación estática.
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --include=dev
+
+      # Verificar errores de Astro y TypeScript antes
+      # de generar los archivos destinados a producción.
+      - name: Run static analysis
+        run: npm run check
+
+      # Auditar las dependencias directas y transitivas.
+      # Detener el CI ante vulnerabilidades de severidad
+      # moderada, alta o crítica.
+      - name: Audit dependencies
+        run: npm audit --audit-level=moderate
 
       # Generar la compilación estática del sitio.
       - name: Build Astro application
-        run:
-          npm run build
+        run: npm run build
 
-          # Verificar las páginas públicas y evitar rutas accidentales.
+      # Verificar las páginas públicas y evitar rutas accidentales.
       - name: Verify generated pages
         run: |
           test -s dist/index.html
@@ -80,3 +91,50 @@ jobs:
 
           grep -Fq 'id="contacto"' \
             dist/index.html
+
+      # Verificar que la configuración HTTP de producción
+      # se incluya correctamente en la compilación estática.
+      - name: Verify production security headers
+        shell: bash
+        run: |
+          test -s public/.htaccess
+          test -s dist/.htaccess
+
+          # La compilación debe conservar la configuración original.
+          cmp public/.htaccess dist/.htaccess
+
+          # Debe existir exactamente una política CSP obligatoria.
+          test "$(grep -cE '^[[:space:]]*Header always set Content-Security-Policy "' dist/.htaccess)" -eq 1
+
+          CSP_HEADER=$(grep -E '^[[:space:]]*Header always set Content-Security-Policy "' dist/.htaccess)
+
+          # Impedir el regreso accidental al modo de observación.
+          if grep -Eq '^[[:space:]]*Header.*Content-Security-Policy-Report-Only' dist/.htaccess; then
+            echo "ERROR: CSP Report-Only detectada."
+            exit 1
+          fi
+
+          # Verificar el origen autorizado para la API.
+          grep -Fq "connect-src 'self' https://app.secnode.cl;" <<< "$CSP_HEADER"
+
+          # Verificar las restricciones de seguridad principales.
+          grep -Fq "script-src-attr 'none';" <<< "$CSP_HEADER"
+          grep -Fq "style-src-attr 'none';" <<< "$CSP_HEADER"
+          grep -Fq "frame-ancestors 'none';" <<< "$CSP_HEADER"
+          grep -Fq "object-src 'none';" <<< "$CSP_HEADER"
+          grep -Fq "base-uri 'none';" <<< "$CSP_HEADER"
+
+          # Impedir la incorporación accidental de excepciones inseguras.
+          if grep -Eq "unsafe-inline|unsafe-eval|127\.0\.0\.1|localhost" <<< "$CSP_HEADER"; then
+            echo "ERROR: directivas CSP no permitidas."
+            exit 1
+          fi
+
+          # Verificar los encabezados HTTP complementarios.
+          grep -Fq 'Header always set X-Content-Type-Options "nosniff"' dist/.htaccess
+          grep -Fq 'Header always set X-Frame-Options "DENY"' dist/.htaccess
+          grep -Fq 'Header always set Referrer-Policy "strict-origin-when-cross-origin"' dist/.htaccess
+          grep -Fq 'Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"' dist/.htaccess
+          grep -Fq 'Header always set X-Permitted-Cross-Domain-Policies "none"' dist/.htaccess
+
+          echo "OK: configuración HTTP de producción validada."
