@@ -168,6 +168,8 @@ El workflow `.github/workflows/astro-ci.yml` incluye:
 
 Los archivos generados dentro de `dist/` y `dist-local/` se excluyen del análisis estático y del versionado.
 
+La compilación generada por GitHub Actions se utiliza exclusivamente para validaciones automatizadas y emplea variables de entorno de prueba. Sus archivos no deben utilizarse para desplegar el sitio en producción.
+
 ## 10. Validaciones realizadas
 
 Se han realizado pruebas locales de:
