@@ -20,7 +20,7 @@
     "tailwindcss": "^4.3.3"
   },
   "allowScripts": {
-    "esbuild": true
+    "fsevents": false
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

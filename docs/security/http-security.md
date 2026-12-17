@@ -170,6 +170,25 @@ Los archivos generados dentro de `dist/` y `dist-local/` se excluyen del anális
 
 La compilación generada por GitHub Actions se utiliza exclusivamente para validaciones automatizadas y emplea variables de entorno de prueba. Sus archivos no deben utilizarse para desplegar el sitio en producción.
 
+### Política de scripts de instalación de npm
+
+La instalación automatizada de dependencias utiliza:
+
+`npm ci --include=dev --strict-allow-scripts`
+
+Las autorizaciones de scripts de instalación se administran explícitamente mediante la propiedad `allowScripts` de `package.json`.
+
+Decisiones vigentes:
+
+- Se elimina la autorización de `esbuild` porque la dependencia ya no está presente en el árbol instalado ni en `package-lock.json`.
+- Se deniega expresamente el script de instalación de `fsevents`, dependencia opcional de Vite para macOS.
+- Los nuevos scripts de instalación deben revisarse antes de ser autorizados.
+- El CI no debe actualizar ni corregir automáticamente las dependencias mediante `npm audit fix`.
+
+La política se ha validado mediante una instalación limpia, análisis estático y compilaciones locales y productivas, sin modificar las versiones registradas en el lockfile.
+
+También se ha comprobado el funcionamiento del servidor de desarrollo y la actualización automática de archivos mediante HMR en macOS.
+
 ## 10. Validaciones realizadas
 
 Se han realizado pruebas locales de:
