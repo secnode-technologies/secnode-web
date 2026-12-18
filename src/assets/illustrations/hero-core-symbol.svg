@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="308" height="292" viewBox="0 0 308 292" fill="none">
+  <title>Símbolo SECNODE</title>
+  <defs>
+    <linearGradient id="logoGradient" x1="108" y1="422" x2="407" y2="83" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0869D9"/>
+      <stop offset="0.52" stop-color="#049FE7"/>
+      <stop offset="1" stop-color="#18E0DF"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(20 5) scale(.58)" fill="url(#logoGradient)">
+    <!-- Contorno superior e izquierdo del escudo. -->
+    <path d="M64 157 C64 130 76 117 96 113 C155 103 196 88 230 59 C240 50 251 48 262 55 L326 96 Q336 103 336 116 L336 130 Q336 134 331 139 L314 152 Q307 157 307 146 L307 132 Q307 124 299 119 L254 92 Q247 88 240 93 C199 124 153 138 113 146 Q96 150 96 169 L96 210 C96 249 103 280 119 306 Q123 313 116 319 L108 325 Q101 330 95 322 C73 287 64 250 64 210 Z"/>
+    <!-- Contorno inferior y derecho del escudo. -->
+    <path d="M376 190 Q376 177 385 182 L400 195 Q407 201 407 211 C407 302 359 370 289 420 Q265 437 247 446 Q240 450 232 446 C195 428 166 405 147 384 Q140 375 149 368 L163 357 Q170 351 173 361 Q176 374 192 388 Q211 402 233 412 Q241 415 248 410 C330 362 375 296 375 220 Z"/>
+    <!-- Letra N central. -->
+    <path d="M141 280 L141 206 C141 176 168 163 190 178 Q197 183 205 192 L289 282 Q297 290 298 278 L298 246 Q298 241 303 237 L315 229 Q328 222 328 239 L328 295 C328 325 296 337 275 316 L181 214 Q172 205 172 220 L172 269 Q172 275 165 280 L151 290 Q141 297 141 280 Z"/>
+    <!-- Flecha ascendente. -->
+    <path d="M258 218 L364 128 Q369 124 365 120 L354 111 Q348 105 355 102 L424 88 Q438 85 435 100 L414 160 Q411 170 403 165 L392 154 Q388 150 383 154 L278 240 Q272 246 267 240 L257 230 Q252 224 258 218 Z"/>
+    <!-- Flecha descendente. -->
+    <path d="M197 272 Q204 264 210 269 L222 280 Q229 287 220 294 L122 371 Q118 374 121 378 L125 385 Q129 392 119 393 L75 398 Q58 401 63 387 L80 346 Q84 335 91 342 L98 351 Q101 355 106 351 Z"/>
+  </g>
+</svg>

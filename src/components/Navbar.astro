@@ -150,7 +150,14 @@ const links = [
     };
 
     document.addEventListener('DOMContentLoaded', initNavbar);
-    document.addEventListener('astro:page-load', initNavbar);
+    // Inicializar la navegación cuando el documento esté disponible.
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initNavbar, {
+            once: true,
+        });
+    } else {
+        initNavbar();
+    }
 </script>
 
 <style>

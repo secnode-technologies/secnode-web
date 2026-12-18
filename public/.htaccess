@@ -1,0 +1,169 @@
+# ==========================================================
+# SECNODE - Configuración del sitio web corporativo
+# ==========================================================
+
+# Impedir el listado de directorios.
+Options -Indexes
+
+# Página personalizada de error 404.
+ErrorDocument 404 /404.html
+
+# ==========================================================
+# Normalización de URLs y redirecciones permanentes
+# ==========================================================
+
+<IfModule mod_rewrite.c>
+
+    RewriteEngine On
+
+    # Preservar las rutas utilizadas para la validación
+    # de certificados SSL y servicios del hosting.
+    RewriteRule ^\.well-known/ - [L]
+
+    # Redireccionar las antiguas páginas hacia las secciones
+    # correspondientes de la landing corporativa.
+    RewriteRule ^contacto(/index\.html|/)?$ https://secnode.cl/#contacto [R=301,L,NE,QSD,NC]
+
+    RewriteRule ^servicios(/index\.html|/)?$ https://secnode.cl/#servicios [R=301,L,NE,QSD,NC]
+
+    RewriteRule ^soluciones(/index\.html|/)?$ https://secnode.cl/#soluciones [R=301,L,NE,QSD,NC]
+
+    RewriteRule ^(hero|heronetwork)(/index\.html|/)?$ https://secnode.cl/#inicio [R=301,L,NE,QSD,NC]
+
+    # Evitar duplicidad entre index.html y la raíz del sitio.
+    RewriteCond %{THE_REQUEST} \s/+index\.html[?\s] [NC]
+    RewriteRule ^index\.html$ https://secnode.cl/ [R=301,L,NE]
+
+    # Normalizar el dominio corporativo eliminando www.
+    RewriteCond %{HTTP_HOST} ^www\.secnode\.cl$ [NC]
+    RewriteRule ^ https://secnode.cl%{REQUEST_URI} [R=301,L,NE]
+
+</IfModule>
+
+# ==========================================================
+# Cabeceras de seguridad HTTP
+# ==========================================================
+
+<IfModule mod_headers.c>
+
+    # Evitar la interpretación incorrecta del tipo de contenido.
+    Header always set X-Content-Type-Options "nosniff"
+
+    # Impedir que el sitio sea incrustado en otros sitios web.
+    Header always set X-Frame-Options "DENY"
+
+    # Limitar la información de navegación enviada a otros dominios.
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Deshabilitar funcionalidades que la landing no necesita.
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+    # Restringir políticas de acceso cruzado de tecnologías heredadas.
+    Header always set X-Permitted-Cross-Domain-Policies "none"
+
+    # Política obligatoria de seguridad de contenidos.
+    # Restringe los recursos externos a los servicios autorizados.
+    # Validada mediante pruebas de integración con Cloudflare
+    # Turnstile y la API de contacto de SECNODE.
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self'; font-src 'self'; connect-src 'self' https://app.secnode.cl; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'none'; media-src 'none'"
+</IfModule>
+
+# ==========================================================
+# Política de caché HTTP
+# ==========================================================
+
+<IfModule mod_headers.c>
+
+    # Eliminar cabeceras anteriores para evitar duplicidades.
+    Header onsuccess unset Cache-Control
+    Header always unset Cache-Control
+
+    Header onsuccess unset Pragma
+    Header always unset Pragma
+
+    Header onsuccess unset Expires
+    Header always unset Expires
+
+    # Política predeterminada:
+    # permitir almacenamiento, pero exigir revalidación.
+    Header always set Cache-Control "no-cache"
+
+    # Imágenes corporativas e iconos sin versionado.
+    Header always set Cache-Control "public, max-age=86400" "expr=(%{REQUEST_STATUS} == 200 || %{REQUEST_STATUS} == 304) && %{REQUEST_URI} =~ m#\.(png|jpg|jpeg|webp|avif|gif|svg|ico)$#i"
+
+    # Fuentes tipográficas sin versionado.
+    Header always set Cache-Control "public, max-age=604800" "expr=(%{REQUEST_STATUS} == 200 || %{REQUEST_STATUS} == 304) && %{REQUEST_URI} =~ m#\.(woff2|woff|ttf|otf)$#i"
+
+    # Recursos de Astro con identificadores de contenido.
+    Header always set Cache-Control "public, max-age=31536000, immutable" "expr=(%{REQUEST_STATUS} == 200 || %{REQUEST_STATUS} == 304) && %{REQUEST_URI} =~ m#^/_astro/[^/]+\.[A-Za-z0-9_-]{8,}\.(css|js|mjs|woff2|woff|ttf|otf|png|jpg|jpeg|webp|avif|svg)$#"
+
+    # No almacenar respuestas de error.
+    Header always set Cache-Control "no-store" "expr=%{REQUEST_STATUS} >= 400"
+</IfModule>
+
+# ==========================================================
+# Compresión HTTP de recursos estáticos
+# ==========================================================
+
+<IfModule mod_filter.c>
+
+    # Utilizar Brotli preferentemente y Gzip como alternativa
+    # cuando ambos módulos estén disponibles.
+    <IfModule mod_brotli.c>
+        <IfModule mod_deflate.c>
+
+            AddOutputFilterByType BROTLI_COMPRESS;DEFLATE \
+                text/html \
+                text/plain \
+                text/css \
+                text/xml \
+                text/javascript \
+                application/javascript \
+                application/json \
+                application/xml \
+                application/xhtml+xml \
+                application/rss+xml \
+                image/svg+xml
+
+        </IfModule>
+
+        # Utilizar solamente Brotli si Gzip no está disponible.
+        <IfModule !mod_deflate.c>
+
+            AddOutputFilterByType BROTLI_COMPRESS \
+                text/html \
+                text/plain \
+                text/css \
+                text/xml \
+                text/javascript \
+                application/javascript \
+                application/json \
+                application/xml \
+                application/xhtml+xml \
+                application/rss+xml \
+                image/svg+xml
+
+        </IfModule>
+    </IfModule>
+
+    # Utilizar Gzip si Brotli no está disponible.
+    <IfModule !mod_brotli.c>
+        <IfModule mod_deflate.c>
+
+            AddOutputFilterByType DEFLATE \
+                text/html \
+                text/plain \
+                text/css \
+                text/xml \
+                text/javascript \
+                application/javascript \
+                application/json \
+                application/xml \
+                application/xhtml+xml \
+                application/rss+xml \
+                image/svg+xml
+
+        </IfModule>
+    </IfModule>
+
+</IfModule>

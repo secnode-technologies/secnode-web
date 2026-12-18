@@ -1,0 +1,189 @@
+/* Degradados y máscaras de la escena: se conservan agrupados por legibilidad. */
+.network-scene {
+  background: radial-gradient(ellipse at 83% 48%, #07354a70, transparent 58%);
+}
+.network-grid {
+  background-image:
+    linear-gradient(#2b91ac12 1px, transparent 1px),
+    linear-gradient(90deg, #2b91ac12 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: linear-gradient(90deg, transparent 15%, #000 90%);
+}
+.network-fade {
+  background:
+    linear-gradient(
+      90deg,
+      #0a192f 0%,
+      #0a192fbd 34%,
+      #0a192f45 57%,
+      transparent 77%
+    ),
+    linear-gradient(
+      0deg,
+      #0a192f 0%,
+      transparent 23%,
+      transparent 84%,
+      #0a192f66 100%
+    );
+}
+
+/* ==========================================================
+    * Retrasos de animación compatibles con políticas CSP.
+    *
+    * Los valores se definen mediante atributos data-* para
+    * evitar estilos inline en los elementos SVG.
+    * ========================================================== */
+
+[data-animation-delay="0s"] {
+  --delay: 0s;
+}
+[data-animation-delay="-1s"] {
+  --delay: -1s;
+}
+[data-animation-delay="-1.5s"] {
+  --delay: -1.5s;
+}
+[data-animation-delay="-2s"] {
+  --delay: -2s;
+}
+[data-animation-delay="-3s"] {
+  --delay: -3s;
+}
+[data-animation-delay="-4s"] {
+  --delay: -4s;
+}
+[data-animation-delay="-4.5s"] {
+  --delay: -4.5s;
+}
+[data-animation-delay="-5s"] {
+  --delay: -5s;
+}
+[data-animation-delay="-6s"] {
+  --delay: -6s;
+}
+[data-animation-delay="-7s"] {
+  --delay: -7s;
+}
+[data-animation-delay="-7.5s"] {
+  --delay: -7.5s;
+}
+[data-animation-delay="-8s"] {
+  --delay: -8s;
+}
+[data-animation-delay="-9s"] {
+  --delay: -9s;
+}
+[data-animation-delay="-10s"] {
+  --delay: -10s;
+}
+[data-animation-delay="-10.5s"] {
+  --delay: -10.5s;
+}
+[data-animation-delay="-11s"] {
+  --delay: -11s;
+}
+
+/* Animaciones SVG y control de pausa heredado desde el Hero. */
+.network-scene .outer-orbit {
+  animation: secnode-orbit 48s linear infinite;
+}
+.network-scene .inner-orbit {
+  animation: secnode-orbit 36s linear infinite reverse;
+}
+.data-pulses path {
+  stroke-dasharray: 8 92;
+  animation: secnode-transfer 12s linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+.core-trace {
+  stroke-dasharray: 20 80;
+  animation: secnode-transfer 12s linear infinite;
+}
+.halo {
+  animation: secnode-breathe 12s ease-in-out infinite;
+}
+.core-symbol {
+  animation: secnode-logo 12s ease-in-out infinite;
+}
+.network-node {
+  animation: secnode-node 12s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+.network-scene .outer-orbit,
+.network-scene .inner-orbit,
+.network-scene .data-pulses path,
+.network-scene .core-trace,
+.network-scene .halo,
+.network-scene .core-symbol,
+.network-scene .network-node {
+  animation-play-state: var(--hero-motion-state, running);
+}
+@keyframes secnode-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes secnode-transfer {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes secnode-breathe {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes secnode-logo {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes secnode-node {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  40%,
+  60% {
+    opacity: 1;
+  }
+}
+@media (max-width: 1000px) {
+  .network-scene {
+    background: radial-gradient(ellipse at 50% 22%, #07354a80, transparent 55%);
+  }
+  .network-grid {
+    mask-image: linear-gradient(#000, transparent 70%);
+  }
+  .network-fade {
+    background: linear-gradient(
+      0deg,
+      #0a192f 0%,
+      #0a192f 20%,
+      #0a192fbb 45%,
+      transparent 80%
+    );
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .network-scene .outer-orbit,
+  .network-scene .inner-orbit,
+  .network-scene .data-pulses path,
+  .network-scene .core-trace,
+  .network-scene .halo,
+  .network-scene .core-symbol,
+  .network-scene .network-node {
+    animation: none;
+  }
+}

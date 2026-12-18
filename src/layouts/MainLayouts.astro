@@ -1,54 +1,169 @@
 ---
-import { ClientRouter } from "astro:transitions";
-
 import Navbar from "@components/Navbar.astro";
 import Footer from "@components/Footer.astro";
 
+// Estilos globales y sistema de diseño.
 import "../styles/global.css";
+
+// Estilos de la ilustración animada del Hero.
+import "../styles/components/hero-network.css";
+
 import { siteInfo } from "../globals/site-info";
+import montserratLatinUrl from "../assets/fonts/Montserrat/Montserrat-Latin.woff2?url";
 
 interface Props {
-    title: string;
-    image?: string;
+    title?: string;
     description?: string;
+    image?: string;
+    noindex?: boolean;
 }
 
-const { 
-    title = siteInfo.title, 
+const {
+    title = siteInfo.title,
     description = siteInfo.description,
-    image
+    image,
+    noindex = false,
 } = Astro.props;
 
+// Construir las URLs utilizando el dominio oficial.
+const siteUrl = Astro.site;
 
+if (!siteUrl) {
+    throw new Error("La URL oficial del sitio no está configurada.");
+}
+
+const canonicalUrl = new URL(Astro.url.pathname, siteUrl);
+
+const imageUrl = image
+    ? new URL(image, siteUrl).href
+    : undefined;
 ---
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang={siteInfo.language}>
     <head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
+        <!-- Configuración básica del documento -->
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-        <!-- SEO -->
+        <!-- Precarga de la fuente principal utilizada
+            durante la renderización inicial del sitio. -->
+        <link
+            rel="preload"
+            href={montserratLatinUrl}
+            as="font"
+            type="font/woff2"
+            crossorigin="anonymous"
+        />
+
+        <title>{title}</title>
+
+        <!-- Identidad visual -->
+        <meta name="theme-color" content={siteInfo.themeColor} />
+
+        <link
+            rel="icon"
+            type="image/x-icon"
+            href="/favicon.ico"
+        />
+
+        <link
+            rel="apple-touch-icon"
+            sizes="180x180"
+            href={siteInfo.appleTouchIcon}
+        />
+
+        <!-- SEO principal -->
         <meta name="description" content={description} />
-        <meta name="author" content={'Rodrigo Bravo Solis'} />
+        <meta name="author" content={siteInfo.name} />
 
-        <!-- OG Metatags -->
-        <meta property="og:title" content={title}>
-        <meta property="og:description" content={description}>
-        <meta property="og:image" content={image}>
+        <meta
+            name="robots"
+            content={noindex
+                ? "noindex, follow"
+                : "index, follow, max-image-preview:large"}
+        />
 
-        <!-- Required -->
-		<title>SECNODE | Soluciones Tecnológicas</title>
+        {!noindex && (
+            <link rel="canonical" href={canonicalUrl.href} />
+        )}
 
-        <ClientRouter />
-	</head>
-    
+        <!-- Open Graph -->
+        {!noindex && (
+            <>
+                <meta property="og:type" content="website" />
+                <meta property="og:site_name" content={siteInfo.name} />
+                <meta property="og:locale" content={siteInfo.locale} />
+                <meta property="og:title" content={title} />
+                <meta property="og:description" content={description} />
+                <meta property="og:url" content={canonicalUrl.href} />
+
+                {imageUrl && (
+                    <>
+                        <meta
+                            property="og:image"
+                            content={imageUrl}
+                        />
+
+                        <meta
+                            property="og:image:type"
+                            content="image/png"
+                        />
+
+                        <meta
+                            property="og:image:width"
+                            content={String(siteInfo.socialImageWidth)}
+                        />
+
+                        <meta
+                            property="og:image:height"
+                            content={String(siteInfo.socialImageHeight)}
+                        />
+
+                        <meta
+                            property="og:image:alt"
+                            content={siteInfo.socialImageAlt}
+                        />
+                    </>
+                )}
+            </>
+        )}
+
+        <!-- Twitter / X Cards -->
+        {!noindex && (
+            <>
+                <meta
+                    name="twitter:card"
+                    content={imageUrl ? "summary_large_image" : "summary"}
+                />
+
+                <meta name="twitter:title" content={title} />
+
+                <meta name="twitter:description" content={description} />
+
+                {imageUrl && (
+                    <>
+                        <meta
+                            name="twitter:image"
+                            content={imageUrl}
+                        />
+
+                        <meta
+                            name="twitter:image:alt"
+                            content={siteInfo.socialImageAlt}
+                        />
+                    </>
+                )}
+            </>
+        )}
+
+        <!-- Permitir metadatos adicionales por página -->
+        <slot name="head" />
+    </head>
+
     <body class="bg-[#0b1120] text-slate-100 min-h-screen selection:bg-brand-cyan selection:text-brand-dark">
         <Navbar />
-        
+
         <main>
             <section class="relative overflow-hidden">
                 <slot />
