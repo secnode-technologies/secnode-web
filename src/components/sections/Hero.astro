@@ -64,15 +64,56 @@ import HeroNetwork from "./HeroNetwork.astro";
     </div>
 
     <!-- Permite detener las animaciones; no se muestra sin JavaScript. -->
+    <!-- Control accesible de las animaciones del Hero. -->
     <secnode-motion-control class="contents">
         <button
             type="button"
             hidden
-            class="absolute right-4 bottom-4 z-2 cursor-pointer rounded-md border border-[#345068]
-                   bg-brand-dark/80 px-2.5 py-1.5 text-xs text-[#b3c5d6]
-                   focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-200
-                   motion-reduce:hidden min-[481px]:right-6 min-[481px]:bottom-5"
-        >Pausar animación</button>
+            aria-label="Pausar animación"
+            title="Pausar animación"
+            class="absolute right-4 bottom-4 z-2 size-11
+                cursor-pointer rounded-full
+                border border-[#345068]
+                bg-brand-dark/80 text-[#b3c5d6]
+                transition-colors duration-200
+                hover:border-brand-cyan/60
+                hover:bg-brand-cyan/10
+                hover:text-brand-cyan
+                focus-visible:outline-2
+                focus-visible:outline-offset-4
+                focus-visible:outline-cyan-200
+                motion-reduce:hidden
+                motion-reduce:transition-none
+                min-[481px]:right-6
+                min-[481px]:bottom-5"
+        >
+            <!-- Ícono de pausa. -->
+            <svg
+                data-motion-icon="pause"
+                class="mx-auto size-5"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+                focusable="false"
+            >
+                <rect x="6" y="4" width="4" height="16" rx="1" />
+                <rect x="14" y="4" width="4" height="16" rx="1" />
+            </svg>
+
+            <!-- Ícono de reproducción. -->
+            <svg
+                data-motion-icon="play"
+                class="mx-auto hidden size-5"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+                focusable="false"
+            >
+                <path d="M8 5v14l12-7z" />
+            </svg>
+        </button>
     </secnode-motion-control>
 </section>
 
@@ -81,21 +122,57 @@ import HeroNetwork from "./HeroNetwork.astro";
         connectedCallback() {
             const button = this.querySelector('button');
             const hero = this.closest<HTMLElement>('#inicio');
-            if (!button || !hero) return;
 
-            button.hidden = false;
-            const updateLabel = () => {
-                button.textContent = hero.dataset.motion === 'paused'
-                    ? 'Activar animación' : 'Pausar animación';
+            const pauseIcon = this.querySelector(
+                '[data-motion-icon="pause"]'
+            );
+
+            const playIcon = this.querySelector(
+                '[data-motion-icon="play"]'
+            );
+
+            if (!button || !hero || !pauseIcon || !playIcon) {
+                return;
+            }
+
+            // Actualiza el ícono y la descripción accesible
+            // de acuerdo con el estado de la animación.
+            const updateControl = () => {
+                const paused = hero.dataset.motion === 'paused';
+
+                const label = paused
+                    ? 'Reanudar animación'
+                    : 'Pausar animación';
+
+                pauseIcon.classList.toggle('hidden', paused);
+                playIcon.classList.toggle('hidden', !paused);
+
+                button.setAttribute('aria-label', label);
+                button.setAttribute('title', label);
             };
-            updateLabel();
+
+            updateControl();
+
+            // Alterna el estado sin reiniciar la animación.
             button.onclick = () => {
-                hero.dataset.motion = hero.dataset.motion === 'paused' ? 'running' : 'paused';
-                updateLabel();
+                hero.dataset.motion =
+                    hero.dataset.motion === 'paused'
+                        ? 'running'
+                        : 'paused';
+
+                updateControl();
             };
+
+            // Mostrar el control únicamente cuando JavaScript
+            // se encuentra disponible.
+            button.hidden = false;
         }
     }
+
     if (!customElements.get('secnode-motion-control')) {
-        customElements.define('secnode-motion-control', SecnodeMotionControl);
+        customElements.define(
+            'secnode-motion-control',
+            SecnodeMotionControl
+        );
     }
 </script>
